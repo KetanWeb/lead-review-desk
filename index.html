@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketan Tiwari | Workflow Portfolio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#20342e;font:16px/1.55 system-ui,sans-serif}main{max-width:970px;margin:auto;padding:44px 22px}header{border-top:3px solid #466454;padding-top:20px;margin-bottom:25px}.kicker{letter-spacing:.15em;text-transform:uppercase;font-size:.76rem;font-weight:750}h1,h2{font-family:Georgia,serif;line-height:1.1;margin:.3em 0}h1{font-size:clamp(2.5rem,8vw,5rem)}h2{font-size:clamp(1.65rem,5vw,2.4rem)}p{margin:.6em 0}.muted,small{color:#4b5f53}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}button{background:#fff;color:#20342e;border:1px solid #748a7b;border-radius:8px;padding:10px 15px;font:inherit;cursor:pointer}button:hover{background:#ebf0e9}button[aria-pressed=true],.run{background:#234b3b;color:#fff;border-color:#234b3b}button:focus-visible{outline:3px solid #9b4b31;outline-offset:4px}.card{background:#fffdf7;border:1px solid #ced7ca;border-radius:14px;padding:clamp(15px,4vw,28px)}ol{padding-left:1.4em}li{margin:.24em 0}.select{display:block;margin-top:15px;font-weight:700}select{max-width:100%;padding:8px;margin:8px 8px 8px 0;background:white;color:inherit;font:inherit;border:1px solid #748a7b;border-radius:6px}.result{margin:16px 0 0;padding:14px 16px;border-left:4px solid #426853;background:#edf2e9}.result strong{display:block}.result[data-kind=hold]{border-color:#945232;background:#fff0e5}footer{margin-top:22px;border-top:1px solid #ced7ca;padding-top:12px}
+
+[hidden]{display:none!important}.controls{margin:12px 0}.custom{border:1px dashed #abb9ac;padding:14px;border-radius:8px}.custom label{display:block;margin:.45em 0}.custom input[type=text]{width:100%;padding:8px;font:inherit}.output{margin:12px 0 8px;padding:14px;background:#fff;border-radius:8px;border:1px solid #c8d6c9;white-space:pre-wrap;overflow-wrap:anywhere}.out-head{margin-top:16px;letter-spacing:.1em;font-size:.78em;text-transform:uppercase}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.queue{margin-top:20px}.queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.queue-head h2{font-size:1.7rem}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{padding:10px;background:#eef2ea;border:1px solid #d6dfd4;border-radius:9px}.stat strong{display:block;font-size:1.55rem}.row{border-bottom:1px solid #d6dfd4;padding:12px 0}.row h3{font-size:1rem;margin:0 0 4px}.row small{display:block}.row button{margin-top:8px;padding:5px 10px;font-size:.9rem}.queue label{display:block;font-weight:700}.log{margin-top:10px;font-size:.9rem}.badge{display:inline-block;background:#e6ede2;border-radius:5px;padding:2px 6px;font-weight:650}.reviewnote{font-size:.9rem} 
+textarea{width:100%;min-height:92px;padding:10px;border:1px solid #748a7b;border-radius:8px;font:inherit;margin:8px 0}.tailor{margin-top:15px}.tailor-result{white-space:pre-wrap;background:#edf2e9;padding:12px;overflow-wrap:anywhere;border-radius:8px}@media(max-width:420px){main{padding:28px 14px}button{padding:8px 11px}.stats{gap:5px}.stat{padding:7px;font-size:.82rem}select,textarea{width:100%}}</style>
+<main>
+<header><div class="kicker">Ketan Tiwari · Project portfolio</div><h1>Lead Review Desk</h1><p>Review job and property leads, see why each moved forward or stopped, and download the results.</p><small>Portfolio demo · sample data · no sign-in required</small></header>
+<nav class="bar" aria-label="Demo projects"><button id="job" type="button" aria-pressed="true">Job Search Assistant</button><button id="lease" type="button" aria-pressed="false">Land-Leasing Research Assistant</button></nav>
+<article class="card" aria-labelledby="title"><div class="kicker" id="label"></div><h2 id="title"></h2><p id="work"></p><ol id="steps"></ol>
+<label class="select" for="scenario">Choose an example or try your own</label><select id="scenario"></select><button class="run" id="run" type="button">Run demo</button>
+
+<fieldset id="custom" class="custom" hidden><legend>Your hypothetical lead</legend><label>Short label <input type="text" id="custom-name" maxlength="80" placeholder="e.g. Junior developer role"></label><div id="custom-fields"></div><small>Use fictional details. The demo treats your choices as inputs, not as independently verified facts.</small></fieldset>
+<div id="result" class="result" aria-live="polite" hidden><strong id="decision" tabindex="-1"></strong><span id="detail"></span><strong class="out-head">Sample deliverable</strong><div id="output" class="output"></div><div class="tools"><button id="save" type="button">Download result</button></div></div>
+<noscript><p>This walkthrough needs JavaScript. It doesn’t need an internet connection.</p></noscript></article>
+<section class="card queue" aria-labelledby="q-title"><div class="queue-head"><div><div class="kicker">Batch review</div><h2 id="q-title">Sample lead queue</h2></div><button id="export" type="button">Export full queue (CSV)</button></div>
+<div id="stats" class="stats" aria-label="Counts for this demo batch"></div>
+<label for="queue-filter">Filter queue</label>
+<select id="queue-filter"><option value="all">All leads</option><option value="review">Ready for review</option><option value="hold">Held or excluded</option></select>
+<p id="queue-count" class="reviewnote muted" aria-live="polite"></p><div id="queue-rows"></div>
+<details class="log"><summary>What this prototype does and doesn’t do</summary><p>Each example records what was checked, the decision, and the next step. “Ready for review” means it can go to a person for a decision. It does not mean an application was sent or a visit was booked. No live accounts are connected.</p></details></section>
+<section class="card tailor" id="tailor-panel" aria-labelledby="tailor-title"><div class="kicker">Job Search · Résumé drafts</div><h2 id="tailor-title">Match a job description</h2><p>Paste a job description to see which of Ketan’s project bullets match. This page uses the experience listed in the portfolio. It doesn’t fetch postings or add qualifications.</p>
+<label for="jd">Job description</label><textarea id="jd" maxlength="3000">Junior Python developer, Django views and templates, user authentication, SQL fundamentals.</textarea><button class="run" type="button" id="tailor">Draft matched bullets</button><p id="tailor-out" class="tailor-result" hidden aria-live="polite"></p></section><footer><small>Portfolio demonstration only. No email is sent, no application or registration is submitted, and no visit is booked. Real outcomes require a receipt or direct confirmation.</small></footer>
+</main>
+<script>
+const d={
+job:{label:"01 / Hiring research",title:"Job Search Assistant",work:"I set up scheduled research for new roles and recruiter replies. I also designed the steps for tailoring applications and checking whether they actually went through.",steps:["Discover relevant roles across public sources.","Check the employer’s careers page, eligibility and prior applications.","Prepare a résumé draft from verified experience, then track the outcome."],samples:[
+{n:"Verified junior Django role",official:true,eligible:true,prior:false},
+{n:"Role already applied for",official:true,eligible:true,prior:true},
+{n:"Unverified aggregator listing",official:false,eligible:true,prior:false},
+{n:"Role requires three years of experience",official:true,eligible:false,prior:false}]},
+lease:{label:"02 / Property research",title:"Land-Leasing Research Assistant",work:"I set up scheduled checks for telecom and other leasing leads. The workflow distinguishes an official intake channel from real local demand.",steps:["Find official operators or relevant local businesses.","Verify the contact route and separate a generic registration from a confirmed inquiry.","Track any reference or reply; request suitable approval before arranging access."],samples:[
+{n:"Official tower registration portal",official:true,interest:false,fees:false},
+{n:"Named operator asks about a site visit",official:true,interest:true,fees:false},
+{n:"Broker asks for a fee up front",official:false,interest:true,fees:true},
+{n:"Local business needs space; use not confirmed",official:true,interest:true,fees:false,useUnknown:true}]}
+};
+function assess(mode,x) {
+ if(mode==="job"){
+  if(!x.official)return ["Hold: verify employer","Confirm the opening on the employer’s official careers page before using any application link.","hold"];
+  if(x.prior)return ["Skip: duplicate","Record the prior application and monitor for a reply. Do not submit again.","hold"];
+  if(!x.eligible)return ["Skip: eligibility gap","Do not claim experience the candidate does not have.","hold"];
+  return ["Prepare for review","The employer and role match the checks. The tailored excerpt is ready for review; no application was sent.","ready"];
+ }
+ if(x.fees||!x.official)return ["Stop: verify independently","Do not pay an upfront fee or share ownership documents. Use the operator’s official contact route.","hold"];
+ if(x.useUnknown)return ["Check permitted use","Confirm the proposed use and vehicle access before inviting the business to view the plot.","hold"];
+ if(!x.interest)return ["Registration route only","Prepare the required plot details and track any reference number. An intake form does not prove local demand.","ready"];
+ return ["Verify and coordinate a visit","Confirm who is visiting and why, and agree a time with the owner before sharing exact access details.","ready"];
+}
+
+function artifact(mode,x,a){
+ if(mode==='job'){
+ if(a.startsWith('Prepare')) return 'TAILORED RÉSUMÉ EXCERPT · PREPARED\u000aBusGo | Python, Django, HTML and CSS\u000a• Implemented Django login, logout and user profile pages.\u000a• Connected HTML templates and static assets to Django views and URL routes.\u000a• Booking flow is still in development.\u000a\u000aStatus: No application submitted.';
+ if(a.includes('duplicate')) return 'APPLICATION TRACKER · DUPLICATE\u000aRole: '+x.n+'\u000aDecision: Keep the existing entry.\u000aFollow-up: Check for an employer reply; do not apply again.';
+ if(a.includes('eligibility')) return 'SHORTLIST UPDATE · EXCLUDED\u000aRole: '+x.n+'\u000aReason: The required experience has not been verified.\u000aNext step: Look for trainee or junior openings.';
+ return 'VERIFICATION NOTE · HOLD\u000aRole: '+x.n+'\u000aMissing evidence: A live posting on an official employer channel.\u000aNext step: Check the company careers page before preparing an application.';
+ }
+ if(a.startsWith('Stop')) return 'RISK FLAG · DO NOT PROCEED\u000aLead: '+x.n+'\u000aNext step: Verify the contact independently via an official channel.\u000aDo not pay a fee or share documents.';
+ if(a.startsWith('Check')) return 'SITE FIT CHECK · PENDING\u000aLead: '+x.n+'\u000aAsk: What use, area and vehicle access are required?\u000aConfirm permitted use and owner approval before scheduling a visit.';
+ if(a.startsWith('Verify'))return 'SITE-VISIT REPLY · DRAFT ONLY\u000aThanks for reaching out. Could you confirm your company, the purpose of the visit, and two possible times? I’ll check availability with the owner before sharing access details.\u000aStatus: No visit booked.';
+ return 'REGISTRATION TRACKER · ROUTE IDENTIFIED\u000aLead: '+x.n+'\u000aPrepare: Plot dimensions, access details and owner authorization.\u000aRecord a reference after registration. This is not confirmed local demand.';
+}
+const by=id=>document.getElementById(id); let mode="job";
+
+function evidence(m,x){
+ if(m==='job')return [x.official?'Official source checked':'Employer source missing',x.eligible?'Eligibility matches':'Eligibility not met',x.prior?'Prior application found':'No duplicate in sample log'].join(' · ');
+ return [x.official?'Official route verified':'Official route missing',x.interest?'Specific inquiry logged':'No specific inquiry',x.fees?'Upfront fee requested':'No fee in sample',x.useUnknown?'Permitted use unconfirmed':null].filter(Boolean).join(' · ');
+}
+function reviewRows(m){
+ return d[m].samples.map((x,i)=>{
+ const [decision,next,kind]=assess(m,x);
+ return {id:(m==='job'?'JOB-':'LEASE-')+(i+1),label:x.n,evidence:evidence(m,x),decision,next,status:kind==='ready'?'Ready for review':'Held or excluded',kind,i};
+ });
+}
+function toCSV(rows){
+ const quote=x=>'"'+String(x).replaceAll('"','""')+'"';
+ return [['Lead ID','Sample lead','Evidence','Status','Decision','Next step'],...rows.map(r=>[r.id,r.label,r.evidence,r.status,r.decision,r.next])].map(row=>row.map(quote).join(',')).join('\r\n');
+}
+function showQueue(){
+ const rows=reviewRows(mode),f=by('queue-filter').value;
+ const shown=rows.filter(r=>f==='all'||(f==='review'?r.kind==='ready':r.kind==='hold'));
+ const stats=[['Sample leads',rows.length],['Ready for review',rows.filter(r=>r.kind==='ready').length],['Held or excluded',rows.filter(r=>r.kind==='hold').length]];
+ by('stats').replaceChildren(...stats.map(([label,n])=>{const e=document.createElement('div');e.className='stat';const count=document.createElement('strong');count.textContent=n;e.append(count,label);return e;}));
+ by('queue-count').textContent='Showing '+shown.length+' of '+rows.length+' fictional leads';
+ by('queue-rows').replaceChildren(...shown.map(r=>{const e=document.createElement('article');e.className='row';
+ const name=document.createElement('h3');name.textContent=r.id+' · '+r.label;
+ const state=document.createElement('span');state.className='badge';state.textContent=r.decision;
+ const proof=document.createElement('small');proof.textContent=r.evidence;
+ const next=document.createElement('p');next.textContent=r.next;
+ const open=document.createElement('button');open.type='button';open.textContent='Open sample output';
+ open.onclick=()=>{by('scenario').value=String(r.i);by('scenario').onchange();by('run').onclick();by('result').scrollIntoView({block:'nearest'});by('decision').focus({preventScroll:true});};
+ e.append(name,state,proof,next,open);return e;
+ }));
+}
+function setMode(m){
+ mode=m; const o=d[mode];
+ ['job','lease'].forEach(k=>by(k).setAttribute('aria-pressed',k===m));
+ for(const k of ['label','title','work'])by(k).textContent=o[k];
+ by('steps').replaceChildren(...o.steps.map(t=>{const n=document.createElement('li');n.textContent=t;return n}));
+ by('scenario').replaceChildren(...o.samples.map((x,i)=>new Option(x.n,i)),new Option('Try my own example','custom'));
+ const fields=m==='job'?[['official','Official employer listing verified'],['eligible','Candidate meets the role requirements'],['prior','Already applied']]:[['official','Official contact verified'],['interest','Contact expressed specific interest'],['fees','Advance fee requested'],['useUnknown','Permitted use is unclear']];
+ by('custom-fields').replaceChildren(...fields.map(([id,text])=>{const l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.id=id;l.append(b,' '+text);return l}));
+ by('custom').hidden=true;by('custom-name').value='';by('tailor-panel').hidden=m!=='job';
+ by('result').hidden=true;by('queue-filter').value='all';showQueue();
+}
+by('job').onclick=()=>setMode('job');by('lease').onclick=()=>setMode('lease');
+by('scenario').onchange=()=>{by('result').hidden=true;by('custom').hidden=by('scenario').value!=='custom'};
+by('run').onclick=()=>{const x=by('scenario').value==='custom'?{n:by('custom-name').value.trim()||'Custom example',...Object.fromEntries([...by('custom-fields').querySelectorAll('input')].map(el=>[el.id,el.checked]))}:d[mode].samples[Number(by('scenario').value)];const [a,b,k]=assess(mode,x);by('output').textContent=artifact(mode,x,a);by('decision').textContent=a;by('detail').textContent=b;by('result').dataset.kind=k;by('result').hidden=false};
+by('save').onclick=()=>{const content='Ketan Tiwari | Workflow demo\u000a'+by('title').textContent+'\u000a'+by('decision').textContent+'\u000a'+by('detail').textContent+'\u000a\u000a'+by('output').textContent+'\u000a\u000aDemonstration only; no live action taken.';const u=URL.createObjectURL(new Blob([content],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='ketan-workflow-demo-result.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),500);};
+const profile=[
+{keys:/\b(django|authentication|login|user profiles?)\b/i,bullet:'Implemented login, logout and user profile pages in BusGo using Django.'},
+{keys:/\b(python|routing|routes?|html|templates?|css|views?)\b/i,bullet:'Connected HTML templates and static assets to Django views and URL routes in a Python web project.'},
+{keys:/\b(sql|mysql|database)\b/i,bullet:'Practised SQL queries and relational database fundamentals during full-stack training.'},
+{keys:/\b(shopify|ecommerce|e-commerce|web copy)\b/i,bullet:'Built and reviewed a private Shopify waitlist draft for KLUSH using ChatGPT and Codex.'},
+{keys:/\b(research|sourcing|firecrawl|automation|monitoring)\b/i,bullet:'Set up scheduled checks for supplier quotes, openings and inbox replies; used Firecrawl for supplier discovery.'}
+];
+function tailor(jd){
+ const x=jd.trim();
+ if(!x)return 'Paste a job description first.';
+ const bullets=profile.filter(r=>r.keys.test(x)).map(r=>'• '+r.bullet);
+ return bullets.length?'Matched résumé bullets\n'+bullets.join('\n')+'\n\nReview before forwarding. Requirements without verified evidence are not claimed.':'No verified project experience matched the terms in this description. No bullets were added.';
+}
+by('tailor').onclick=()=>{by('tailor-out').textContent=tailor(by('jd').value);by('tailor-out').hidden=false;};
+by('queue-filter').onchange=showQueue;
+by('export').onclick=()=>{const u=URL.createObjectURL(new Blob([toCSV(reviewRows(mode))],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='ketan-sample-'+mode+'-lead-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),500);};
+setMode('job');</script></html>
