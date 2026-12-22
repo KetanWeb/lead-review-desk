@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const js=html.split('<script>')[1].split('</script>')[0];
+class El{constructor(tag=''){this.tag=tag;this.value='';this.hidden=false;this.children=[];this.dataset={};this.textContent='';this.attributes={};this.checked=false;}append(...kids){this.children.push(...kids)}replaceChildren(...kids){this.children=kids;if(this.tag==='select'&&kids[0])this.value=String(kids[0].value)}setAttribute(k,v){this.attributes[k]=v}querySelectorAll(tag){return this.children.flatMap(x=>x instanceof El?(x.tag===tag?[x]:x.querySelectorAll(tag)):[])}scrollIntoView(){}focus(){}click(){if(this.onclick)this.onclick();else if(this.tag==='a')downloads.push(this.download)}}
+const els={};for(const id of [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]))els[id]=new El(['scenario','queue-filter'].includes(id)?'select':'');
+const downloads=[],blobs=[];els.jd.value='Django, authentication and SQL';els['queue-filter'].value='all';
+const ctx=vm.createContext({document:{getElementById:id=>els[id],createElement:tag=>new El(tag)},Option:function(n,v){return {n,value:v}},Blob:class{constructor(content,opts){blobs.push({content,opts})}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:f=>{f()},console});
+vm.runInContext(js,ctx);assert.equal(els['result'].hidden,false);
+for(const mode of ['job','lease']){els[mode].onclick();assert.equal(els['tailor-panel'].hidden,mode==='lease');assert.equal(els.result.hidden,false);assert.equal(els['queue-rows'].children.length,4);for(let i=0;i<4;i++){els.scenario.value=String(i);els.scenario.onchange();els.run.onclick();assert.equal(els.result.hidden,false);assert(els.output.textContent.length>40);els.save.onclick();assert.equal(downloads.at(-1),'ketan-workflow-demo-result.txt');}
+for(const f of ['review','hold','all']){els['queue-filter'].value=f;els['queue-filter'].onchange();assert(els['queue-rows'].children.length>0)}
+els['queue-rows'].children[0].children.at(-1).onclick();assert.equal(els.result.hidden,false);
+els.scenario.value='custom';els.scenario.onchange();assert.equal(els.custom.hidden,false);els['custom-name'].value='Test lead';els.run.onclick();assert(els.output.textContent.includes('Test lead'));els.export.onclick();assert(downloads.at(-1).endsWith(mode+'-lead-review.csv'));assert(blobs.at(-1).content[0].includes('Lead ID'));}
+els.job.onclick();for(const [input,expected] of [['Django authentication and SQL','Implemented login'],['','Paste a job description'],['unmatched zebras','No verified project experience']]){els.jd.value=input;els.tailor.onclick();assert(els['tailor-out'].textContent.includes(expected));}
+console.log('PASS: 8 sample outputs, 2 custom flows, both tabs and filters, individual TXT and both CSV exports, 3 matching cases, queue review and default result states.');
